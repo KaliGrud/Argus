@@ -1,0 +1,25 @@
+# Build Artifacts
+*.so
+*.o
+*.a
+*.out
+test_symbolic_soc
+test_kepler_laws
+scenario1_nbody
+scenario3_quantum
+libsoc.so
+libscenario1.so
+libscenario3.so
+
+# Python & Environment
+__pycache__/
+*.pyc
+venv/
+.venv/
+.ipynb_checkpoints/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
