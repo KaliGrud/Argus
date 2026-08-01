@@ -184,20 +184,23 @@ class HyperbolicWaveVisualizerGUI:
                     py = (cy - disk_radius) + y * cell_size
 
                     # Map wave amplitude to color palette
-                    val = max(-1.0, min(1.0, amp * 0.2))
-                    if val >= 0:
-                        # Cyan / Purple for Positive Wave Peak
-                        r = int(160 * val)
-                        g = int(113 * val + 40 * (1 - val))
-                        b = int(247 * val + 60 * (1 - val))
+                    val = max(-1.0, min(1.0, amp * 0.25))
+                    if abs(val) < 0.02:
+                        color = "#05070a" # Dark baseline flat space
+                    elif val > 0:
+                        # Positive Wave Peak: Bright Cyan (#00f0ff)
+                        r = int(0 * (1 - val) + 0 * val)
+                        g = int(20 * (1 - val) + 240 * val)
+                        b = int(40 * (1 - val) + 255 * val)
+                        color = f"#{r:02x}{g:02x}{b:02x}"
                     else:
-                        # Magenta / Orange for Negative Wave Trough
+                        # Negative Wave Trough: Bright Magenta (#ff0088)
                         val_abs = abs(val)
                         r = int(255 * val_abs)
-                        g = int(50 * val_abs)
-                        b = int(150 * val_abs)
+                        g = int(0 * val_abs)
+                        b = int(136 * val_abs)
+                        color = f"#{r:02x}{g:02x}{b:02x}"
 
-                    color = f"#{r:02x}{g:02x}{b:02x}"
                     self.canvas.create_rectangle(px, py, px + cell_size * 2, py + cell_size * 2, fill=color, outline="")
 
         self.root.after(16, self._animate)
