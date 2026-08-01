@@ -1,52 +1,84 @@
 # ==============================================================================
-# ARCHITECTURAL SPECIFICATION: MULTI-CORE 8-BIT HETEROGENEOUS SoC 
-# TARGET ENVIRONMENT: Python SoC Emulation Loop (py65emu) & Bare-Metal Silicon
-# DATA WIDTH: 32-bit (8.24 Fixed-Point Precision)
-# SYNCHRONIZATION: Non-Blocking Polled State Machine
+# ARCHITECTURAL SPECIFICATION: ARGUS DUAL-CORE SYMBOLIC 6502 SoC
+# DATA WIDTH: 32-bit (8.24 Fixed-Point Precision) & 16-Byte Vector Envelopes
+# SYNCHRONIZATION: Symbolic Mailbox & Non-Blocking State Machine
 # ==============================================================================
 
-[system_topology]
-total_cores = 5
-core_assignments = [
-    "Main (System Conductor & State Machine)",
-    "Matrix (4D Hyper-Sphere Rotations & SO(3)/SO(4) Algebras)",
-    "Physics (Kinematic Integration & Finite Group Cayley Inversions)",
-    "Geometry (Non-Euclidean Projection, Metric Tensor Routing, CORDIC/Taylor)",
-    "Graphics (VRAM Rasterization, Vector Lines, Retro Bleed Color Decay)"
-]
+## 1. System Topology & Dual-Core Paradigm
 
-[memory_map]
-# --- Global Shared Buses ---
-0x8000 = { size = "16KB", label = "GlobalSharedRAM", access = "ALL_CPUS" }
-0xC000 = { size = "8KB",  label = "VRAM",            access = "Main + Graphics" }
-0xE000 = { size = "256B", label = "SpacetimeBuffer", access = "Geometry + Graphics" }
+```
+                          ┌───────────────────────────┐
+                          │       ARCHITECT CPU       │
+                          │   (High-Level Directives) │
+                          └─────────────┬─────────────┘
+                                        │
+                          ┌─────────────▼─────────────┐
+                          │        DIRECTOR CPU       │
+                          │ (Symbolic Switchboard/Bus)│
+                          └─────────────┬─────────────┘
+                                        │
+        ┌──────────────┬──────────┬─────┴────┬──────────────┬──────────────┐
+        ▼              ▼          ▼          ▼              ▼              ▼
+┌──────────────┐┌──────────┐┌──────────┐┌──────────┐┌──────────────┐┌──────────┐
+│ ALGEBRA CORE ││ MATRIX   ││ PHYSICS  ││ GEOMETRY ││ GRAPHICS     ││ SIM      │
+│ (Cayley LUTs ││ CORE     ││ CORE     ││ CORE     ││ CORE         ││ BUFFER   │
+│   Group Q8)  ││ (SO(3/4))││(3-Term   ││(Barnes-  ││(VRAM Render,││ STREAM   │
+│              ││          ││Recursion,││Hut Octree││ Hardware VRAM││          │
+│              ││          ││ Gravity) ││ Metric)  ││ Collisions)  ││          │
+└──────────────┘└──────────┘└──────────┘└──────────┘└──────────────┘└──────────┘
+```
 
-# --- Private Sandboxes (Instantiated per CPU Core) ---
-0x0000 = { size = "2KB",  label = "PrivateRAM",      note = "Isolated Zero Page, Stack, Scratchpad" }
-0x0800 = { size = "2KB",  label = "PrivateCode",     note = "Isolated Core Firmware Execution Space" }
+The Argus SoC introduces a **Dual-Core Control Paradigm** to completely decouple physical domain logic from memory management and co-processor scheduling:
 
-[mailbox_protocol]
-# Shared memory mailboxes instantiated at the base of GlobalSharedRAM ($8000)
-PHYS_STATUS  = "0x8000"  # Bit 7: Busy/Go Flag. Bits 0-3: Kinematic Opcode
-MAT_STATUS   = "0x8010"  # Bit 7: Busy/Go Flag. Bits 0-3: Rotation Opcode
-MAT_PTR      = "0x8011"  # 16-bit reference pointer to input dataset in Shared RAM
-GEO_STATUS   = "0x8020"  # Bit 7: Busy/Go Flag. Bits 0-3: Projection Opcode
-GEO_PTR      = "0x8021"  # 16-bit reference pointer to target tensor buffer
-METRIC_MODE  = "0x8023"  # Metric Space Selector (00=Euclidean, 01=Minkowski, 02=Hyperbolic)
-GRAPHICS_CMD = "0x8030"  # Rasterizer Control Gate Flag
+* **Architect CPU ("The Physicist"):** Emits high-level symbolic directives operating exclusively on opaque `HandleID`s. Never inspects raw scalar numbers or physical memory addresses. Traps boundary condition events and hardware collisions.
+* **Director CPU ("The Switchboard & Conductor"):** Resolves opaque `HandleID`s to concrete physical RAM/VRAM addresses using the internal **Handle Table**, dispatches workloads across 5 auxiliary co-processors, and reports status codes and hardware traps.
 
-[data_structures]
-# 8.24 Fixed Point: 1 Integer Byte, 3 Fractional Bytes. Total Width = 4 Bytes.
-# Resolution: 1 / 2^24 (~0.000000059)
+### 5 Specialized Auxiliary Co-Processors:
+1. **Algebra (Cayley) Core:** $O(1)$ discrete symmetry and finite group multiplications ($Q_8$ quaternions, $D_n$, $Z_n$) using pre-computed Cayley lookup tables in private ROM.
+2. **Physics Core:** Generalized **Three-Term Recursion Engine** $P_{n+1}(x) = (A_n x + B_n) P_n(x) - C_n P_{n-1}(x)$ for orthogonal polynomial bases (Legendre, Hermite, Laguerre, Chebyshev) and $N$-body Symplectic Velocity Verlet gravitational integration.
+3. **Matrix Core:** Continuous 4D Lie algebra rotations in $SO(3)$ and $SO(4)$ groups.
+4. **Geometry Core:** Non-Euclidean metric tensor transformations (Euclidean, Minkowski, Hyperbolic) and **Barnes-Hut Octree** spatial partitioning ($O(N \log N)$).
+5. **Graphics Core:** VRAM rasterization (`0xC000 - 0xDFFF`), color decay loops, and **Hardware VRAM Collision Detection** (trips collision traps on pixel overlaps).
 
-# Continuous 16-Byte Envelope (4D Spacetime Vector / H-Quaternion Element)
-Vector4D = [
-    "Offset +0..+2: X_FRAC (Low, Mid, High)", "Offset +3: X_INT (Integer Sign-Extended)",
-    "Offset +4..+7: Y_FRAC/Y_INT",
-    "Offset +8..+11: Z_FRAC/Z_INT",
-    "Offset +12..+15: T_FRAC/W_INT (Spacetime Scalar / Quaternion Real)"
-]
+---
 
-# Discrete Group Map (Quaternion Group Q8 Elements mapped to 8-bit IDs)
-GroupQ8 = { 0x00="1", 0x01="-1", 0x02="i", 0x03="-i", 0x04="j", 0x05="-j", 0x06="k", 0x07="-k" }
+## 2. Updated Shared Memory Map
+
+| Address Range | Size | Component | Access Permissions & Function |
+| :--- | :--- | :--- | :--- |
+| `0x8000 - 0x800F` | 16 B | **Mailbox Registers** | Inter-core command, opcode, and status handshake |
+| `0x8010 - 0x807F` | 112 B | **Handle Table** | Registry mapping `HandleID`s to physical RAM addresses & sizes |
+| `0x8080 - 0x9FFF` | 7.875 KB | **Ping-Pong Buffer A** | Stream Buffer A (16-byte aligned vector blocks) |
+| `0xA000 - 0xBFFF` | 8 KB | **Ping-Pong Buffer B** | Stream Buffer B (16-byte aligned vector blocks) |
+| `0xC000 - 0xDFFF` | 8 KB | **VRAM** | Render / Raster Display Buffer with hardware collision detection |
+
+---
+
+## 3. Data Structures & Fixed-Point Precision
+
+### 8.24 Fixed-Point Format
+* **Resolution:** $1 / 2^{24} \approx 5.96 \times 10^{-8}$
+* **Width:** 32-bit (1 sign/integer byte, 3 fractional bytes).
+
+### Vector4D (16-Byte Continuous Envelope)
+```
+Offset +0..+2  : X_FRAC (Low, Mid, High)
+Offset +3      : X_INT  (Integer Sign-Extended)
+Offset +4..+7  : Y_FRAC / Y_INT
+Offset +8..+11 : Z_FRAC / Z_INT
+Offset +12..+15: T_FRAC / W_INT (Spacetime Scalar / Quaternion Real Part)
+```
+
+### Finite Group Quaternion Q8 Algebra
+Quaternion elements ($1, -1, i, -i, j, -j, k, -k$) map to 8-bit IDs (`0x00` through `0x07`). Discrete group multiplications are computed in $O(1)$ time by indexing the Cayley multiplication LUT.
+
+---
+
+## 4. Hardware Exception & Event Traps
+
+When a boundary condition or spatial collision occurs during processing:
+1. Co-processors flag the condition in Director status registers (e.g., `BoundaryViolationCode = 0x06` for hardware VRAM collisions).
+2. Director traps the condition and flags the involved `HandleID`.
+3. Architect CPU intercepts the event trap and dispatches state resolution directives (e.g., routing colliding handles to the Algebra Core for $Q_8$ Cayley state transitions).
+
 
