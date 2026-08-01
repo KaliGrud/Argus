@@ -123,10 +123,10 @@ class RelativisticVisualizerGUI:
         btn_frame = tk.Frame(sidebar, bg="#161b22")
         btn_frame.pack(fill="x", padx=10, pady=10)
 
-        self.btn_pause = tk.Button(btn_frame, text="Pause / Play", command=self._toggle_pause, bg="#21262d", fg="#c9d1d9", activebackground="#30363d", activeforeground="#ffffff", bd=0, padding=5)
+        self.btn_pause = tk.Button(btn_frame, text="Pause / Play", command=self._toggle_pause, bg="#21262d", fg="#c9d1d9", activebackground="#30363d", activeforeground="#ffffff", bd=0, pady=5)
         self.btn_pause.pack(side="left", expand=True, fill="x", padx=(0, 5))
 
-        self.btn_reset = tk.Button(btn_frame, text="Reset Swarm", command=self._reset_swarm, bg="#21262d", fg="#c9d1d9", activebackground="#30363d", activeforeground="#ffffff", bd=0, padding=5)
+        self.btn_reset = tk.Button(btn_frame, text="Reset Swarm", command=self._reset_swarm, bg="#21262d", fg="#c9d1d9", activebackground="#30363d", activeforeground="#ffffff", bd=0, pady=5)
         self.btn_reset.pack(side="right", expand=True, fill="x", padx=(5, 0))
 
         # Spin Legend Frame
