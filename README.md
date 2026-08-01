@@ -39,11 +39,12 @@ A high-performance multi-core 6502 System-on-Chip (SoC) written in C, featuring 
    * **Geometry Core:** Non-Euclidean metric tensor transformations (Euclidean, Minkowski, Hyperbolic) and **Barnes-Hut Octree** spatial partitioning ($O(N \log N)$).
    * **Graphics Core:** VRAM rasterization (`0xC000 - 0xDFFF`) and **Hardware VRAM Collision Detection**.
 
-3. **4 Fully Implemented Physics Scenarios:**
+3. **5 Fully Implemented Physics Scenarios:**
    * **Scenario 1 (Gravitational N-Body Cluster):** Proved Kepler's 1st Law ($e < 0.0001$), 2nd Law ($\Delta L / L < 0.0008\%$), and 3rd Law ($\frac{T^2}{r^3} \approx 0.19739$ matching theoretical $\frac{4\pi^2}{G M}$ to **99.999% accuracy**).
    * **Scenario 2 (4D Relativistic Spacetime & Q8 Swarm):** Minkowski metric invariants ($ds^2 = -c^2 dt^2 + dx^2 + dy^2 + dz^2$), $SO(4)$ hyper-spherical rotations, and $Q_8$ quaternion spin flips.
    * **Scenario 3 (Hydrogenic Quantum Orbitals):** 3D electron probability density clouds $|\psi_{n,l,m}|^2$ for $1s, 2s, 2p_z, 3p_z, 3d_{z^2}, 3d_{xy}$ states using Laguerre and Legendre 3-term recursions.
    * **Scenario 4 (Non-Euclidean Poincaré Disk Wave Solver):** Hyperbolic conformal metric $g_{ij} = \frac{4}{(1-r^2)^2} \delta_{ij}$ wave propagation discretized via 3-term polynomial recurrence stencils.
+   * **Scenario 5 (Lattice QCD SU(3) Gauge Fields & Quark Confinement):** Non-Abelian $SU(3)$ color gauge plaquette action $\mathcal{E}(x) = 1 - \frac{1}{3}\text{Re Tr}(P_{\mu\nu})$ and interactive Quark-Antiquark ($q \bar{q}$) chromoelectric flux tube dynamics.
 
 ---
 
@@ -55,17 +56,19 @@ A high-performance multi-core 6502 System-on-Chip (SoC) written in C, featuring 
 
 ### 1. Compile C Engines & Run Verification Test Suite
 ```bash
-# Build C shared libraries for all 4 scenarios
+# Build C shared libraries for all 5 scenarios
 gcc -O3 -shared -fPIC src/scenario1_nbody.c -o src/libscenario1.so -lm
 gcc -O3 -shared -fPIC src/scenario2_relativistic.c -o src/libscenario2.so -lm
 gcc -O3 -shared -fPIC src/scenario3_quantum.c -o src/libscenario3.so -lm
 gcc -O3 -shared -fPIC src/scenario4_curved_wave.c -o src/libscenario4.so -lm
+gcc -O3 -shared -fPIC src/scenario5_qcd.c -o src/libscenario5.so -lm
 
 # Run Test Harnesses
 gcc -O3 -Wall src/test_kepler_laws.c -o src/test_kepler_laws -lm && ./src/test_kepler_laws
 gcc -O3 -Wall src/test_symbolic_soc.c -o src/test_symbolic_soc && ./src/test_symbolic_soc
 gcc -O3 -Wall src/test_scenario2.c src/scenario2_relativistic.c -o src/test_scenario2 -lm && ./src/test_scenario2
 gcc -O3 -Wall src/test_scenario4.c src/scenario4_curved_wave.c -o src/test_scenario4 -lm && ./src/test_scenario4
+gcc -O3 -Wall src/test_scenario5.c src/scenario5_qcd.c -o src/test_scenario5 -lm && ./src/test_scenario5
 ```
 
 ### 2. Launch Interactive Visualizer GUIs
@@ -81,6 +84,9 @@ python3 src/quantum_visualizer_gui.py
 
 # Scenario 4: Non-Euclidean Poincaré Disk Wave Visualizer
 python3 src/curved_wave_visualizer_gui.py
+
+# Scenario 5: Lattice QCD SU(3) Gauge Fields & Quark Confinement Visualizer
+python3 src/qcd_visualizer_gui.py
 ```
 
 ---

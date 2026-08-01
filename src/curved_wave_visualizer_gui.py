@@ -183,23 +183,23 @@ class HyperbolicWaveVisualizerGUI:
                     px = (cx - disk_radius) + x * cell_size
                     py = (cy - disk_radius) + y * cell_size
 
-                    # Map wave amplitude to color palette
-                    val = max(-1.0, min(1.0, amp * 0.25))
-                    if abs(val) < 0.02:
-                        color = "#05070a" # Dark baseline flat space
-                    elif val > 0:
-                        # Positive Wave Peak: Bright Cyan (#00f0ff)
-                        r = int(0 * (1 - val) + 0 * val)
-                        g = int(20 * (1 - val) + 240 * val)
-                        b = int(40 * (1 - val) + 255 * val)
+                    # Non-linear tanh amplitude scaling for vivid wave brightness
+                    abs_amp = abs(amp)
+                    if abs_amp > 0.005:
+                        norm = math.tanh(abs_amp * 0.8)
+                        if amp > 0:
+                            # Bright Neon Cyan Peak (#00f0ff)
+                            r = int(20 * (1 - norm))
+                            g = int(240 * norm)
+                            b = int(255 * norm)
+                        else:
+                            # Bright Hot Magenta Trough (#ff00a0)
+                            r = int(255 * norm)
+                            g = int(10 * (1 - norm))
+                            b = int(160 * norm)
                         color = f"#{r:02x}{g:02x}{b:02x}"
                     else:
-                        # Negative Wave Trough: Bright Magenta (#ff0088)
-                        val_abs = abs(val)
-                        r = int(255 * val_abs)
-                        g = int(0 * val_abs)
-                        b = int(136 * val_abs)
-                        color = f"#{r:02x}{g:02x}{b:02x}"
+                        color = "#05070a" # Pitch black baseline for flat space
 
                     self.canvas.create_rectangle(px, py, px + cell_size * 2, py + cell_size * 2, fill=color, outline="")
 

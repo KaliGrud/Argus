@@ -102,3 +102,19 @@ Simulation of quantum/scalar wave propagation across a curved Poincare disk / Hy
    - **Physics Core** solves wave propagation using Bessel / Chebyshev 3-term recurrence discretization.
 3. **Architect** emits `OP_DECAY_RASTER(Handle_WaveState -> VRAM)`.
    - **Graphics Core** visualizes curved space wave interference patterns.
+
+---
+
+## Scenario 5: Lattice Quantum Chromodynamics (Lattice QCD) $SU(3)$ Color Gauge & Quark Confinement
+
+### Physics Description
+Simulation of $SU(3)$ non-Abelian color gauge fields on a $32 \times 32$ spatial lattice, evaluating Wilson action plaquette loops $P_{\mu\nu}$ and visualizing chromoelectric flux tube formation between Quark ($q$) and Antiquark ($\bar{q}$) color charges.
+
+### Directive Sequence
+1. **Architect** emits `OP_GROUP_CAYLEY_LOOKUP(Handle_Links -> Handle_Plaquette, Mode: SU3_MULT)`.
+   - **Algebra Core** computes non-Abelian $SU(3)$ complex matrix products along plaquette links $U_\mu(x)$.
+2. **Architect** emits `OP_THREE_TERM_RECURSION(Handle_Plaquette -> Handle_Action, Mode: WILSON_ACTION)`.
+   - **Physics Core** evaluates Wilson action density $\mathcal{E}(x) = 1 - \frac{1}{3}\text{Re Tr}(P_{\mu\nu})$ and exponential string tension $\sigma(r)$.
+3. **Architect** emits `OP_DECAY_RASTER(Handle_Action -> VRAM)`.
+   - **Graphics Core** renders the glowing chromoelectric flux tube connecting the Quark-Antiquark pair.
+

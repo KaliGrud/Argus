@@ -61,6 +61,7 @@ void pulse_wave_source(int gx, int gy, float amplitude) {
     if (!g_wave.u_curr || gx < 0 || gx >= g_wave.N || gy < 0 || gy >= g_wave.N) return;
     int idx = gy * g_wave.N + gx;
     g_wave.u_curr[idx] += amplitude;
+    g_wave.u_prev[idx] += amplitude; // Set zero initial velocity du/dt = 0
 }
 
 // 3-Term Recursion Wave Solver on Poincaré Disk
@@ -69,6 +70,8 @@ void step_hyperbolic_wave(float dt, float damping) {
 
     int N = g_wave.N;
     float c2 = g_wave.wave_speed * g_wave.wave_speed;
+    float dx = 2.0f / (float)(N - 1); // Grid spatial step dx in range [-1, 1]
+    float dx2 = dx * dx;
 
     for (int y = 1; y < N - 1; y++) {
         for (int x = 1; x < N - 1; x++) {
@@ -80,10 +83,10 @@ void step_hyperbolic_wave(float dt, float damping) {
                 continue;
             }
 
-            // 5-point discrete Laplacian stencil
-            float laplacian = g_wave.u_curr[idx - 1] + g_wave.u_curr[idx + 1] +
-                              g_wave.u_curr[idx - N] + g_wave.u_curr[idx + N] -
-                              4.0f * g_wave.u_curr[idx];
+            // Physical 5-point discrete Laplacian stencil: (u_x+1 + u_x-1 + u_y+1 + u_y-1 - 4*u) / dx^2
+            float laplacian = (g_wave.u_curr[idx - 1] + g_wave.u_curr[idx + 1] +
+                               g_wave.u_curr[idx - N] + g_wave.u_curr[idx + N] -
+                               4.0f * g_wave.u_curr[idx]) / dx2;
 
             // Hyperbolic metric scaled wave equation step
             float c2_eff = c2 / g_factor;
